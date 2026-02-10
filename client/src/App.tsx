@@ -18,6 +18,7 @@ import Analytics from "@/pages/analytics";
 import Scoring from "@/pages/scoring";
 import Automation from "@/pages/automation";
 import SocialPosts from "@/pages/social-posts";
+import Calendar from "@/pages/calendar";
 
 function Router() {
   return (
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/scoring" component={Scoring} />
       <Route path="/automation" component={Automation} />
       <Route path="/social-posts" component={SocialPosts} />
+      <Route path="/calendar" component={Calendar} />
       <Route component={NotFound} />
     </Switch>
   );

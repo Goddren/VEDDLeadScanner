@@ -591,5 +591,107 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
     res.json({ leadsFound: numLeads, leads: newLeads, events: newEvents });
   });
 
+  // ===== CALENDAR ACTIVITY (Lead Platform Analysis) =====
+
+  app.get("/api/calendar-activity", async (req, res) => {
+    const campaignId = req.query.campaignId as string | undefined;
+
+    const allEvents = await storage.getEngagementEvents();
+    const allOutreach = await storage.getOutreachMessages();
+    const allLeads = await storage.getLeads(campaignId);
+    const leadMap = new Map(allLeads.map(l => [l.id, l]));
+
+    const filteredEvents = campaignId
+      ? allEvents.filter(e => e.campaignId === campaignId)
+      : allEvents;
+    const filteredOutreach = campaignId
+      ? allOutreach.filter(o => o.campaignId === campaignId)
+      : allOutreach;
+
+    const dailyActivity: Record<string, { total: number; facebook: number; linkedin: number; twitter: number }> = {};
+
+    for (const ev of filteredEvents) {
+      const dateKey = new Date(ev.createdAt).toISOString().split("T")[0];
+      if (!dailyActivity[dateKey]) dailyActivity[dateKey] = { total: 0, facebook: 0, linkedin: 0, twitter: 0 };
+      dailyActivity[dateKey].total++;
+      const plat = ev.platform as "facebook" | "linkedin" | "twitter";
+      if (plat in dailyActivity[dateKey]) dailyActivity[dateKey][plat]++;
+    }
+    for (const msg of filteredOutreach) {
+      const dateKey = new Date(msg.createdAt).toISOString().split("T")[0];
+      if (!dailyActivity[dateKey]) dailyActivity[dateKey] = { total: 0, facebook: 0, linkedin: 0, twitter: 0 };
+      dailyActivity[dateKey].total++;
+      const plat = msg.platform as "facebook" | "linkedin" | "twitter";
+      if (plat in dailyActivity[dateKey]) dailyActivity[dateKey][plat]++;
+    }
+
+    const leadPlatformStats: Record<string, { facebook: number; linkedin: number; twitter: number }> = {};
+    for (const ev of filteredEvents) {
+      if (!leadMap.has(ev.leadId)) continue;
+      if (!leadPlatformStats[ev.leadId]) leadPlatformStats[ev.leadId] = { facebook: 0, linkedin: 0, twitter: 0 };
+      const plat = ev.platform as "facebook" | "linkedin" | "twitter";
+      if (plat in leadPlatformStats[ev.leadId]) leadPlatformStats[ev.leadId][plat]++;
+    }
+    for (const msg of filteredOutreach) {
+      if (!leadMap.has(msg.leadId)) continue;
+      if (!leadPlatformStats[msg.leadId]) leadPlatformStats[msg.leadId] = { facebook: 0, linkedin: 0, twitter: 0 };
+      const plat = msg.platform as "facebook" | "linkedin" | "twitter";
+      if (plat in leadPlatformStats[msg.leadId]) leadPlatformStats[msg.leadId][plat]++;
+    }
+
+    const leadRecommendations = Object.entries(leadPlatformStats).map(([leadId, stats]) => {
+      const lead = leadMap.get(leadId);
+      if (!lead) return null;
+      const platforms = [
+        { name: "facebook" as const, count: stats.facebook },
+        { name: "linkedin" as const, count: stats.linkedin },
+        { name: "twitter" as const, count: stats.twitter },
+      ].sort((a, b) => b.count - a.count);
+      const totalActivity = stats.facebook + stats.linkedin + stats.twitter;
+      const bestPlatform = platforms[0].count > 0 ? platforms[0].name : null;
+
+      const hasSocial = (p: string) => {
+        if (p === "facebook") return !!lead.facebookUrl;
+        if (p === "linkedin") return !!lead.linkedinUrl;
+        if (p === "twitter") return !!lead.twitterUrl;
+        return false;
+      };
+
+      const recommendedPlatform = bestPlatform || (
+        lead.linkedinUrl ? "linkedin" : lead.twitterUrl ? "twitter" : lead.facebookUrl ? "facebook" : "linkedin"
+      );
+
+      return {
+        leadId,
+        leadName: lead.fullName,
+        company: lead.company,
+        grade: lead.grade,
+        avatarUrl: lead.avatarUrl,
+        platformStats: stats,
+        totalActivity,
+        bestPlatform,
+        recommendedPlatform,
+        hasProfile: {
+          facebook: !!lead.facebookUrl,
+          linkedin: !!lead.linkedinUrl,
+          twitter: !!lead.twitterUrl,
+        },
+      };
+    }).filter(Boolean);
+
+    const platformTotals = {
+      facebook: filteredEvents.filter(e => e.platform === "facebook").length + filteredOutreach.filter(o => o.platform === "facebook").length,
+      linkedin: filteredEvents.filter(e => e.platform === "linkedin").length + filteredOutreach.filter(o => o.platform === "linkedin").length,
+      twitter: filteredEvents.filter(e => e.platform === "twitter").length + filteredOutreach.filter(o => o.platform === "twitter").length,
+    };
+
+    res.json({
+      dailyActivity,
+      leadRecommendations: leadRecommendations.sort((a: any, b: any) => b.totalActivity - a.totalActivity),
+      platformTotals,
+      totalEvents: filteredEvents.length + filteredOutreach.length,
+    });
+  });
+
   return httpServer;
 }

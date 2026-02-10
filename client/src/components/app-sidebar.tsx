@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Settings2,
   FileText,
+  CalendarDays,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +33,7 @@ const mainNavItems = [
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Scoring", url: "/scoring", icon: GraduationCap },
   { title: "Social Posts", url: "/social-posts", icon: FileText },
+  { title: "Calendar", url: "/calendar", icon: CalendarDays },
   { title: "Automation", url: "/automation", icon: Settings2 },
 ];
 

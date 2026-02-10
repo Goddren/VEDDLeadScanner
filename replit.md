@@ -30,6 +30,7 @@ client/src/
     scoring.tsx - Scoring algorithm explanation
     automation.tsx - Automation rules management
     social-posts.tsx - Social post monitoring for lead gen via engagement
+    calendar.tsx - Activity calendar with platform matching recommendations
 server/
   index.ts - Express server setup
   routes.ts - API endpoints (includes AI + automation + engagement + social posts)
@@ -67,6 +68,7 @@ shared/
 - `GET/POST /api/social-posts` - List/create monitored social posts
 - `GET/PATCH/DELETE /api/social-posts/:id` - Get/update/delete social post
 - `POST /api/social-posts/:id/scan` - Scan post engagement for leads
+- `GET /api/calendar-activity` - Aggregated activity data by date and per-lead platform stats
 
 ## Key Features
 1. Campaign management with niche targeting
@@ -81,12 +83,15 @@ shared/
 10. Keyword-based comment automation triggers
 11. Engagement event tracking (likes, comments, shares, follows)
 12. Social post monitoring with keyword filtering
-13. Dark/light mode support
+13. Activity Calendar with platform matching - analyzes past engagement to recommend best platform per lead
+14. Dark/light mode support
 
 ## Running
 The app runs with `npm run dev` on port 5000. Database schema is pushed via `npm run db:push`.
 
 ## Recent Changes (Feb 2026)
+- Added Activity Calendar page with monthly heatmap, platform breakdown, and per-lead platform recommendations
+- Added GET /api/calendar-activity endpoint aggregating engagement events + outreach by date and platform
 - Added social post monitoring for lead generation via comments, shares, and reactions
 - Added keyword_comment automation trigger type for keyword-based comment detection
 - Added Social Posts page with post management, keyword filtering, and engagement scanning
