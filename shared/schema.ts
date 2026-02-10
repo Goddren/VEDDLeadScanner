@@ -3,6 +3,20 @@ import { pgTable, text, varchar, integer, timestamp, boolean, jsonb } from "driz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+export interface ScoreFactor {
+  name: string;
+  key: string;
+  score: number;
+  maxScore: number;
+  description: string;
+}
+
+export interface ScoreBreakdown {
+  factors: ScoreFactor[];
+  totalScore: number;
+  maxPossibleScore: number;
+}
+
 export const campaigns = pgTable("campaigns", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
@@ -33,6 +47,7 @@ export const leads = pgTable("leads", {
   status: text("status").notNull().default("new"),
   tags: text("tags").array().default(sql`'{}'::text[]`),
   notes: text("notes"),
+  scoreBreakdown: jsonb("score_breakdown").$type<ScoreBreakdown>(),
   lastContactedAt: timestamp("last_contacted_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
