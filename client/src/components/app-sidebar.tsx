@@ -6,6 +6,7 @@ import {
   MessageSquare,
   BarChart3,
   Zap,
+  GraduationCap,
 } from "lucide-react";
 import {
   Sidebar,
@@ -27,6 +28,7 @@ const mainNavItems = [
   { title: "Leads", url: "/leads", icon: Users },
   { title: "Outreach", url: "/outreach", icon: MessageSquare },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
+  { title: "Scoring", url: "/scoring", icon: GraduationCap },
 ];
 
 export function AppSidebar() {

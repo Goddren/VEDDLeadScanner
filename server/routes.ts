@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCampaignSchema, insertLeadSchema, insertOutreachSchema, insertNicheLeaderSchema } from "@shared/schema";
+import { calculateLeadScore } from "./scoring";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -88,11 +89,53 @@ export async function registerRoutes(
     const found = leader.find(l => l.id === req.params.id);
     if (!found) return res.status(404).json({ message: "Leader not found" });
 
+    const campaign = await storage.getCampaign(found.campaignId);
+
     const firstNames = ["Sarah", "Michael", "Emma", "David", "Olivia", "James", "Sophia", "Daniel", "Isabella", "Alexander"];
     const lastNames = ["Johnson", "Williams", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor", "Anderson", "Thomas"];
-    const companies = ["TechFlow Inc", "Growth Labs", "Nexus Digital", "Peak Ventures", "Spark Innovation", "Elevate Co"];
-    const titles = ["CEO", "VP Marketing", "Director of Sales", "Head of Growth", "CMO", "Founder", "COO", "CTO"];
-    const locations = ["San Francisco, CA", "New York, NY", "Austin, TX", "Miami, FL", "Seattle, WA", "Chicago, IL", "Los Angeles, CA"];
+    const companies: Record<string, string[]> = {
+      "saas": ["TechFlow Inc", "CloudScale", "DataPipe Labs", "SyncWave", "CodeVault", "APIStack"],
+      "real estate": ["Peak Ventures", "Lux Properties", "Urban Capital", "Skyline Group", "Metro Invest"],
+      "fitness": ["Fit Empire", "IronBody Co", "Pulse Athletics", "CoreFit", "VitalEdge Gym"],
+      default: ["Growth Labs", "Nexus Digital", "Spark Innovation", "Elevate Co", "Apex Group"],
+    };
+    const titles: Record<string, string[]> = {
+      "saas": ["CEO", "CTO", "VP Engineering", "Head of Product", "Director of Sales", "Founder", "CMO", "VP Marketing"],
+      "real estate": ["Managing Partner", "Senior Broker", "Director of Acquisitions", "Portfolio Manager", "Investment Analyst", "VP Development"],
+      "fitness": ["Founder & Head Coach", "Director of Training", "Gym Owner", "VP Operations", "Personal Training Manager"],
+      default: ["CEO", "VP Marketing", "Director of Sales", "Head of Growth", "CMO", "Founder", "COO", "CTO"],
+    };
+    const locations = ["San Francisco, CA", "New York, NY", "Austin, TX", "Miami, FL", "Seattle, WA", "Chicago, IL", "Los Angeles, CA", "Denver, CO", "Boston, MA", "Portland, OR"];
+
+    const nicheKey = Object.keys(companies).find(k => k !== "default" && (campaign?.niche || "").toLowerCase().includes(k)) || "default";
+    const nicheCompanies = companies[nicheKey] || companies.default;
+    const nicheTitles = titles[nicheKey] || titles.default;
+
+    const nicheBios: Record<string, string[]> = {
+      "saas": [
+        "Building scalable SaaS products that drive real business outcomes. Passionate about product-led growth.",
+        "Engineering leader focused on cloud infrastructure and developer tools. Previously at AWS.",
+        "Growth-stage startup operator. Helping B2B SaaS companies scale from seed to Series B.",
+        "Product management veteran with 10+ years shipping enterprise software solutions.",
+      ],
+      "real estate": [
+        "Commercial real estate investor with a portfolio spanning 15 states. Focus on multifamily and mixed-use.",
+        "Luxury property specialist with 20+ years closing high-value deals in prime markets.",
+        "Real estate development professional. Currently overseeing $200M in active projects.",
+        "Investment analyst specializing in emerging real estate markets and REITs.",
+      ],
+      "fitness": [
+        "Helping people transform their lives through fitness. Owner of multiple gym locations.",
+        "Certified strength and conditioning specialist. Building the next generation of athlete training.",
+        "Fitness industry entrepreneur. Scaling boutique gym concepts across the US.",
+        "Health and wellness advocate. Creating accessible fitness programs for all levels.",
+      ],
+      default: [
+        "Business leader passionate about innovation and growth strategies.",
+        "Experienced executive driving results in competitive markets.",
+        "Building high-performing teams and scalable processes.",
+      ],
+    };
 
     const numLeads = Math.floor(Math.random() * 4) + 2;
     const newLeads = [];
@@ -100,33 +143,50 @@ export async function registerRoutes(
     for (let i = 0; i < numLeads; i++) {
       const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
       const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
-      const company = companies[Math.floor(Math.random() * companies.length)];
-      const title = titles[Math.floor(Math.random() * titles.length)];
+      const company = nicheCompanies[Math.floor(Math.random() * nicheCompanies.length)];
+      const title = nicheTitles[Math.floor(Math.random() * nicheTitles.length)];
       const location = locations[Math.floor(Math.random() * locations.length)];
-      const confidenceScore = Math.floor(Math.random() * 60) + 30;
+      const bios = nicheBios[nicheKey] || nicheBios.default;
+      const bio = bios[Math.floor(Math.random() * bios.length)];
 
-      let grade = "C";
-      if (confidenceScore >= 85) grade = "A+";
-      else if (confidenceScore >= 75) grade = "A";
-      else if (confidenceScore >= 60) grade = "B";
-      else if (confidenceScore >= 40) grade = "C";
-      else grade = "D";
+      const hasEmail = Math.random() > 0.1;
+      const hasPhone = Math.random() > 0.6;
+      const hasFacebook = found.platform === "facebook" || Math.random() > 0.6;
+      const hasLinkedin = found.platform === "linkedin" || Math.random() > 0.3;
+      const hasTwitter = found.platform === "twitter" || Math.random() > 0.5;
 
-      const lead = await storage.createLead({
-        campaignId: found.campaignId,
+      const nicheTags: string[] = [found.platform, "scanned"];
+      if (nicheKey !== "default") nicheTags.push(nicheKey.replace(" ", "-"));
+      if (Math.random() > 0.5) nicheTags.push(title.toLowerCase().includes("ceo") || title.toLowerCase().includes("founder") ? "decision-maker" : "influencer");
+
+      const leadProfile = {
         fullName: `${firstName} ${lastName}`,
-        email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${company.toLowerCase().replace(/\s/g, "")}.com`,
+        email: hasEmail ? `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${company.toLowerCase().replace(/\s/g, "")}.com` : null,
+        phone: hasPhone ? `+1 (${Math.floor(Math.random() * 900) + 100}) 555-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}` : null,
         company,
         jobTitle: title,
         location,
-        confidenceScore,
-        grade,
+        bio,
+        facebookUrl: hasFacebook ? `https://facebook.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
+        linkedinUrl: hasLinkedin ? `https://linkedin.com/in/${firstName.toLowerCase()}-${lastName.toLowerCase()}` : null,
+        twitterUrl: hasTwitter ? `https://x.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
+        tags: nicheTags,
+      };
+
+      const scoring = calculateLeadScore(leadProfile, {
+        campaignNiche: campaign?.niche,
+        campaignPlatforms: campaign?.platforms || [],
+        leaderPlatform: found.platform,
+        leaderFollowerCount: found.followerCount || 0,
+      });
+
+      const lead = await storage.createLead({
+        campaignId: found.campaignId,
+        ...leadProfile,
+        confidenceScore: scoring.confidenceScore,
+        grade: scoring.grade,
+        scoreBreakdown: scoring.scoreBreakdown,
         status: "new",
-        facebookUrl: found.platform === "facebook" ? `https://facebook.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
-        linkedinUrl: Math.random() > 0.3 ? `https://linkedin.com/in/${firstName.toLowerCase()}-${lastName.toLowerCase()}` : null,
-        twitterUrl: Math.random() > 0.5 ? `https://x.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
-        tags: [found.platform, "scanned"],
-        bio: `${title} at ${company}. Passionate about ${found.campaignId ? "innovation" : "growth"} and building great products.`,
       });
       newLeads.push(lead);
     }

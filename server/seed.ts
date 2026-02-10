@@ -1,6 +1,7 @@
 import { storage } from "./storage";
 import { db } from "./db";
 import { campaigns } from "@shared/schema";
+import { calculateLeadScore } from "./scoring";
 
 export async function seedDatabase() {
   const existing = await db.select().from(campaigns).limit(1);
@@ -63,7 +64,7 @@ export async function seedDatabase() {
     scannedAt: new Date(),
   });
 
-  const seedLeads = [
+  const seedLeadProfiles = [
     {
       campaignId: campaign1.id,
       fullName: "Alex Rivera",
@@ -76,11 +77,11 @@ export async function seedDatabase() {
       facebookUrl: "https://facebook.com/alexrivera",
       linkedinUrl: "https://linkedin.com/in/alexrivera",
       twitterUrl: "https://x.com/alexrivera",
-      confidenceScore: 92,
-      grade: "A+",
       status: "qualified",
       tags: ["saas", "founder", "yc-alum", "high-priority"],
       notes: "Very active on LinkedIn. Posts about SaaS metrics weekly. Responded positively to initial outreach.",
+      _niche: "B2B SaaS & Software",
+      _platforms: ["facebook", "linkedin", "twitter"],
     },
     {
       campaignId: campaign1.id,
@@ -93,10 +94,10 @@ export async function seedDatabase() {
       bio: "Growth marketing expert helping SaaS companies scale from $1M to $10M ARR. Speaker at SaaStr.",
       linkedinUrl: "https://linkedin.com/in/priyasharma",
       twitterUrl: "https://x.com/priyagrowth",
-      confidenceScore: 87,
-      grade: "A+",
       status: "contacted",
       tags: ["marketing", "saas", "speaker"],
+      _niche: "B2B SaaS & Software",
+      _platforms: ["facebook", "linkedin", "twitter"],
     },
     {
       campaignId: campaign1.id,
@@ -107,10 +108,10 @@ export async function seedDatabase() {
       location: "Austin, TX",
       bio: "Product leader passionate about user experience and data-driven decisions.",
       linkedinUrl: "https://linkedin.com/in/marcuschen",
-      confidenceScore: 74,
-      grade: "B",
       status: "new",
       tags: ["product", "saas"],
+      _niche: "B2B SaaS & Software",
+      _platforms: ["facebook", "linkedin", "twitter"],
     },
     {
       campaignId: campaign1.id,
@@ -122,10 +123,10 @@ export async function seedDatabase() {
       bio: "Engineering leader with 15+ years building scalable SaaS platforms.",
       linkedinUrl: "https://linkedin.com/in/jordanblake",
       twitterUrl: "https://x.com/jordanblakedev",
-      confidenceScore: 68,
-      grade: "B",
       status: "new",
       tags: ["engineering", "cto", "saas"],
+      _niche: "B2B SaaS & Software",
+      _platforms: ["facebook", "linkedin", "twitter"],
     },
     {
       campaignId: campaign2.id,
@@ -138,11 +139,11 @@ export async function seedDatabase() {
       bio: "Luxury real estate investor with a portfolio spanning South Florida. 20+ years experience.",
       facebookUrl: "https://facebook.com/victoriareeves",
       linkedinUrl: "https://linkedin.com/in/victoriareeves",
-      confidenceScore: 81,
-      grade: "A",
       status: "contacted",
       tags: ["real-estate", "luxury", "investor"],
       notes: "Interested in commercial properties. Follow up next week.",
+      _niche: "Real Estate & Property",
+      _platforms: ["facebook", "linkedin"],
     },
     {
       campaignId: campaign2.id,
@@ -154,10 +155,10 @@ export async function seedDatabase() {
       bio: "Real estate and venture capital. Building wealth through strategic property investments.",
       facebookUrl: "https://facebook.com/robertkiminvest",
       linkedinUrl: "https://linkedin.com/in/robertkim",
-      confidenceScore: 55,
-      grade: "C",
       status: "new",
       tags: ["real-estate", "venture-capital"],
+      _niche: "Real Estate & Property",
+      _platforms: ["facebook", "linkedin"],
     },
     {
       campaignId: campaign2.id,
@@ -168,10 +169,10 @@ export async function seedDatabase() {
       location: "Chicago, IL",
       bio: "Finding and closing the best commercial real estate deals in the midwest.",
       linkedinUrl: "https://linkedin.com/in/danawright",
-      confidenceScore: 45,
-      grade: "C",
       status: "new",
       tags: ["real-estate", "commercial"],
+      _niche: "Real Estate & Property",
+      _platforms: ["facebook", "linkedin"],
     },
     {
       campaignId: campaign3.id,
@@ -183,15 +184,26 @@ export async function seedDatabase() {
       bio: "Helping people transform their lives through fitness. Owner of 3 gyms.",
       facebookUrl: "https://facebook.com/tylerbrooksfit",
       twitterUrl: "https://x.com/tylerfit",
-      confidenceScore: 63,
-      grade: "B",
       status: "new",
       tags: ["fitness", "gym-owner"],
+      _niche: "Health & Fitness",
+      _platforms: ["facebook", "twitter"],
     },
   ];
 
-  for (const lead of seedLeads) {
-    await storage.createLead(lead);
+  for (const { _niche, _platforms, ...leadData } of seedLeadProfiles) {
+    const scoring = calculateLeadScore(leadData, {
+      campaignNiche: _niche,
+      campaignPlatforms: _platforms,
+      leaderPlatform: _platforms[0],
+      leaderFollowerCount: 200000,
+    });
+    await storage.createLead({
+      ...leadData,
+      confidenceScore: scoring.confidenceScore,
+      grade: scoring.grade,
+      scoreBreakdown: scoring.scoreBreakdown,
+    });
   }
 
   const lead1 = (await storage.getLeads(campaign1.id))[0];

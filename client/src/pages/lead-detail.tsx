@@ -48,7 +48,7 @@ import {
   Star,
 } from "lucide-react";
 import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
-import type { Lead, Campaign, OutreachMessage } from "@shared/schema";
+import type { Lead, Campaign, OutreachMessage, ScoreBreakdown } from "@shared/schema";
 
 const outreachFormSchema = z.object({
   platform: z.string().min(1, "Platform is required"),
@@ -226,35 +226,71 @@ export default function LeadDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 flex flex-col gap-6">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-base">Lead Score</CardTitle>
+              <Link href="/scoring" data-testid="link-scoring-info">
+                <Badge variant="secondary" className="text-xs cursor-pointer">
+                  How it works
+                </Badge>
+              </Link>
             </CardHeader>
             <CardContent>
               <GradeBadge grade={lead.grade} score={lead.confidenceScore} />
-              <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { label: "Email", present: !!lead.email },
-                  { label: "Phone", present: !!lead.phone },
-                  { label: "Company", present: !!lead.company },
-                  { label: "Social", present: !!(lead.facebookUrl || lead.linkedinUrl || lead.twitterUrl) },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className={`flex items-center gap-2 text-xs px-3 py-2 rounded-md ${
-                      item.present
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {item.present ? (
-                      <CheckCircle2 className="h-3 w-3" />
-                    ) : (
-                      <div className="w-3 h-3 rounded-full border border-current" />
-                    )}
-                    {item.label}
-                  </div>
-                ))}
-              </div>
+              {lead.scoreBreakdown && (
+                <div className="mt-4 space-y-2" data-testid="score-breakdown">
+                  {(lead.scoreBreakdown as ScoreBreakdown).factors.map((factor) => {
+                    const pct = factor.maxScore > 0 ? (factor.score / factor.maxScore) * 100 : 0;
+                    return (
+                      <div key={factor.key} className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium truncate">{factor.name}</span>
+                          <span className="text-muted-foreground shrink-0">
+                            {factor.score}/{factor.maxScore}
+                          </span>
+                        </div>
+                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              pct >= 80 ? "bg-emerald-500" :
+                              pct >= 60 ? "bg-blue-500" :
+                              pct >= 40 ? "bg-amber-500" :
+                              "bg-orange-500"
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">{factor.description}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {!lead.scoreBreakdown && (
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { label: "Email", present: !!lead.email },
+                    { label: "Phone", present: !!lead.phone },
+                    { label: "Company", present: !!lead.company },
+                    { label: "Social", present: !!(lead.facebookUrl || lead.linkedinUrl || lead.twitterUrl) },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className={`flex items-center gap-2 text-xs px-3 py-2 rounded-md ${
+                        item.present
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {item.present ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <div className="w-3 h-3 rounded-full border border-current" />
+                      )}
+                      {item.label}
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
