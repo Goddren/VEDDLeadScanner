@@ -5,8 +5,9 @@ import {
   type NicheLeader, type InsertNicheLeader,
   type AutomationRule, type InsertAutomationRule,
   type EngagementEvent, type InsertEngagementEvent,
+  type SocialPost, type InsertSocialPost,
   campaigns, leads, outreachMessages, nicheLeaders,
-  automationRules, engagementEvents,
+  automationRules, engagementEvents, socialPosts,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -38,6 +39,12 @@ export interface IStorage {
   getEngagementEvents(leadId?: string): Promise<EngagementEvent[]>;
   createEngagementEvent(event: InsertEngagementEvent): Promise<EngagementEvent>;
   getEngagementSummary(leadId: string): Promise<{ likes: number; comments: number; shares: number; follows: number }>;
+
+  getSocialPosts(campaignId?: string): Promise<SocialPost[]>;
+  getSocialPost(id: string): Promise<SocialPost | undefined>;
+  createSocialPost(post: InsertSocialPost): Promise<SocialPost>;
+  updateSocialPost(id: string, data: Partial<InsertSocialPost>): Promise<SocialPost | undefined>;
+  deleteSocialPost(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -157,6 +164,32 @@ export class DatabaseStorage implements IStorage {
       shares: events.filter(e => e.eventType === "share").length,
       follows: events.filter(e => e.eventType === "follow").length,
     };
+  }
+
+  async getSocialPosts(campaignId?: string): Promise<SocialPost[]> {
+    if (campaignId) {
+      return db.select().from(socialPosts).where(eq(socialPosts.campaignId, campaignId)).orderBy(desc(socialPosts.createdAt));
+    }
+    return db.select().from(socialPosts).orderBy(desc(socialPosts.createdAt));
+  }
+
+  async getSocialPost(id: string): Promise<SocialPost | undefined> {
+    const [post] = await db.select().from(socialPosts).where(eq(socialPosts.id, id));
+    return post;
+  }
+
+  async createSocialPost(post: InsertSocialPost): Promise<SocialPost> {
+    const [created] = await db.insert(socialPosts).values(post).returning();
+    return created;
+  }
+
+  async updateSocialPost(id: string, data: Partial<InsertSocialPost>): Promise<SocialPost | undefined> {
+    const [updated] = await db.update(socialPosts).set(data).where(eq(socialPosts.id, id)).returning();
+    return updated;
+  }
+
+  async deleteSocialPost(id: string): Promise<void> {
+    await db.delete(socialPosts).where(eq(socialPosts.id, id));
   }
 }
 

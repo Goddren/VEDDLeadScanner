@@ -73,6 +73,7 @@ const triggerLabels: Record<string, string> = {
   new_lead: "New Lead Discovered",
   grade_threshold: "Lead Reaches Grade",
   post_engagement: "Post Engagement Detected",
+  keyword_comment: "Keyword in Comment",
 };
 
 const actionLabels: Record<string, string> = {
@@ -453,6 +454,7 @@ export default function Automation() {
                           <SelectItem value="new_lead">New Lead</SelectItem>
                           <SelectItem value="grade_threshold">Grade Threshold</SelectItem>
                           <SelectItem value="post_engagement">Post Engagement</SelectItem>
+                          <SelectItem value="keyword_comment">Keyword Comment</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -480,6 +482,25 @@ export default function Automation() {
                             <SelectItem value="C">C</SelectItem>
                           </SelectContent>
                         </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+                {watchTrigger === "keyword_comment" && (
+                  <FormField
+                    control={form.control}
+                    name="triggerThreshold"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Keyword</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., interested"
+                            {...field}
+                            data-testid="input-rule-keyword"
+                          />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}

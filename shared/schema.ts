@@ -116,8 +116,29 @@ export const engagementEvents = pgTable("engagement_events", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const socialPosts = pgTable("social_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  campaignId: varchar("campaign_id").notNull(),
+  platform: text("platform").notNull(),
+  postUrl: text("post_url").notNull(),
+  authorName: text("author_name"),
+  postContent: text("post_content"),
+  keywords: text("keywords").array().default(sql`'{}'::text[]`),
+  status: text("status").notNull().default("active"),
+  leadsFound: integer("leads_found").default(0),
+  lastScannedAt: timestamp("last_scanned_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertNicheLeaderSchema = createInsertSchema(nicheLeaders).omit({
   id: true,
+});
+
+export const insertSocialPostSchema = createInsertSchema(socialPosts).omit({
+  id: true,
+  createdAt: true,
+  leadsFound: true,
+  lastScannedAt: true,
 });
 
 export const insertAutomationRuleSchema = createInsertSchema(automationRules).omit({
@@ -144,3 +165,5 @@ export type AutomationRule = typeof automationRules.$inferSelect;
 export type InsertAutomationRule = z.infer<typeof insertAutomationRuleSchema>;
 export type EngagementEvent = typeof engagementEvents.$inferSelect;
 export type InsertEngagementEvent = z.infer<typeof insertEngagementEventSchema>;
+export type SocialPost = typeof socialPosts.$inferSelect;
+export type InsertSocialPost = z.infer<typeof insertSocialPostSchema>;

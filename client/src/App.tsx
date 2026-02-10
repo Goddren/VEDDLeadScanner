@@ -17,6 +17,7 @@ import Outreach from "@/pages/outreach";
 import Analytics from "@/pages/analytics";
 import Scoring from "@/pages/scoring";
 import Automation from "@/pages/automation";
+import SocialPosts from "@/pages/social-posts";
 
 function Router() {
   return (
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/analytics" component={Analytics} />
       <Route path="/scoring" component={Scoring} />
       <Route path="/automation" component={Automation} />
+      <Route path="/social-posts" component={SocialPosts} />
       <Route component={NotFound} />
     </Switch>
   );

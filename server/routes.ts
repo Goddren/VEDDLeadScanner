@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCampaignSchema, insertLeadSchema, insertOutreachSchema, insertNicheLeaderSchema, insertAutomationRuleSchema, insertEngagementEventSchema } from "@shared/schema";
+import { insertCampaignSchema, insertLeadSchema, insertOutreachSchema, insertNicheLeaderSchema, insertAutomationRuleSchema, insertEngagementEventSchema, insertSocialPostSchema } from "@shared/schema";
 import { calculateLeadScore } from "./scoring";
 import OpenAI from "openai";
 
@@ -315,6 +315,22 @@ Return ONLY the message text, no quotes or formatting.`;
       if (matchingLeads.length === 0) {
         matchingLeads = allLeads.filter(l => l.status === "new" || l.status === "contacted");
       }
+    } else if (rule.triggerType === "keyword_comment") {
+      const keyword = (rule.triggerThreshold || "").toLowerCase();
+      if (keyword) {
+        const allEvents = await storage.getEngagementEvents();
+        const commentEvents = allEvents.filter(e => {
+          if (e.eventType !== "comment") return false;
+          const meta = e.metadata as Record<string, unknown> | null;
+          const content = ((meta?.content as string) || "").toLowerCase();
+          return content.includes(keyword);
+        });
+        const leadsWithKeyword = new Set(commentEvents.map(e => e.leadId));
+        matchingLeads = allLeads.filter(l => leadsWithKeyword.has(l.id));
+      }
+      if (matchingLeads.length === 0) {
+        matchingLeads = allLeads.filter(l => l.status === "new");
+      }
     }
 
     const results = [];
@@ -418,6 +434,161 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
   app.get("/api/leads/:id/engagement-summary", async (req, res) => {
     const summary = await storage.getEngagementSummary(req.params.id);
     res.json(summary);
+  });
+
+  // ===== SOCIAL POSTS (Lead Gen via Post Engagement) =====
+
+  app.get("/api/social-posts", async (req, res) => {
+    const campaignId = req.query.campaignId as string | undefined;
+    const posts = await storage.getSocialPosts(campaignId);
+    res.json(posts);
+  });
+
+  app.get("/api/social-posts/:id", async (req, res) => {
+    const post = await storage.getSocialPost(req.params.id);
+    if (!post) return res.status(404).json({ message: "Social post not found" });
+    res.json(post);
+  });
+
+  app.post("/api/social-posts", async (req, res) => {
+    const parsed = insertSocialPostSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.message });
+    const post = await storage.createSocialPost(parsed.data);
+    res.status(201).json(post);
+  });
+
+  app.patch("/api/social-posts/:id", async (req, res) => {
+    const post = await storage.updateSocialPost(req.params.id, req.body);
+    if (!post) return res.status(404).json({ message: "Social post not found" });
+    res.json(post);
+  });
+
+  app.delete("/api/social-posts/:id", async (req, res) => {
+    await storage.deleteSocialPost(req.params.id);
+    res.status(204).send();
+  });
+
+  app.post("/api/social-posts/:id/scan", async (req, res) => {
+    const post = await storage.getSocialPost(req.params.id);
+    if (!post) return res.status(404).json({ message: "Social post not found" });
+
+    const campaign = await storage.getCampaign(post.campaignId);
+
+    const firstNames = ["Alex", "Jordan", "Taylor", "Morgan", "Riley", "Casey", "Quinn", "Avery", "Blake", "Cameron"];
+    const lastNames = ["Chen", "Patel", "Rodriguez", "Kim", "Nguyen", "Singh", "Garcia", "Kowalski", "Okafor", "Yamamoto"];
+    const companies: Record<string, string[]> = {
+      "saas": ["TechFlow Inc", "CloudScale", "DataPipe Labs", "SyncWave", "CodeVault"],
+      "real estate": ["Peak Ventures", "Lux Properties", "Urban Capital", "Skyline Group"],
+      "fitness": ["Fit Empire", "IronBody Co", "Pulse Athletics", "CoreFit"],
+      default: ["Growth Labs", "Nexus Digital", "Spark Innovation", "Elevate Co"],
+    };
+    const titles: Record<string, string[]> = {
+      "saas": ["CEO", "CTO", "Founder", "VP Product", "Head of Engineering"],
+      "real estate": ["Managing Partner", "Senior Broker", "Director", "Portfolio Manager"],
+      "fitness": ["Gym Owner", "Head Coach", "Fitness Director", "VP Operations"],
+      default: ["CEO", "VP Marketing", "Director of Sales", "Head of Growth", "Founder"],
+    };
+    const locations = ["San Francisco, CA", "New York, NY", "Austin, TX", "Miami, FL", "Seattle, WA", "Chicago, IL", "Los Angeles, CA", "Denver, CO"];
+
+    const nicheKey = Object.keys(companies).find(k => k !== "default" && (campaign?.niche || "").toLowerCase().includes(k)) || "default";
+    const nicheCompanies = companies[nicheKey] || companies.default;
+    const nicheTitles = titles[nicheKey] || titles.default;
+
+    const engagementTypes = ["commented", "shared", "liked", "reposted"];
+    const keywords = post.keywords || [];
+
+    const numLeads = Math.floor(Math.random() * 4) + 2;
+    const newLeads = [];
+    const newEvents = [];
+
+    for (let i = 0; i < numLeads; i++) {
+      const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+      const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+      const company = nicheCompanies[Math.floor(Math.random() * nicheCompanies.length)];
+      const title = nicheTitles[Math.floor(Math.random() * nicheTitles.length)];
+      const location = locations[Math.floor(Math.random() * locations.length)];
+      const engType = engagementTypes[Math.floor(Math.random() * engagementTypes.length)];
+
+      const hasEmail = Math.random() > 0.2;
+      const hasLinkedin = post.platform === "linkedin" || Math.random() > 0.3;
+      const hasTwitter = post.platform === "twitter" || Math.random() > 0.5;
+      const hasFacebook = post.platform === "facebook" || Math.random() > 0.6;
+
+      const commentTexts = [
+        `Great insights on ${campaign?.niche || "this topic"}! Would love to connect.`,
+        `This resonates with what we're building at ${company}. Thanks for sharing!`,
+        `As a ${title}, I find this incredibly relevant. Let's discuss further.`,
+        `Totally agree! We've seen similar trends in our space.`,
+        `Excellent point about ${keywords[0] || "this"}. Happy to share our experience.`,
+        `Love this perspective! We're working on something similar at ${company}.`,
+      ];
+      const commentText = commentTexts[Math.floor(Math.random() * commentTexts.length)];
+
+      const bio = `${title} at ${company}. Passionate about ${campaign?.niche || "innovation"} and building great teams.`;
+
+      const tags: string[] = [post.platform, "post-engagement", engType];
+      if (keywords.length > 0) tags.push(...keywords.slice(0, 2));
+
+      const leadProfile = {
+        fullName: `${firstName} ${lastName}`,
+        email: hasEmail ? `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${company.toLowerCase().replace(/\s/g, "")}.com` : null,
+        phone: null,
+        company,
+        jobTitle: title,
+        location,
+        bio,
+        facebookUrl: hasFacebook ? `https://facebook.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
+        linkedinUrl: hasLinkedin ? `https://linkedin.com/in/${firstName.toLowerCase()}-${lastName.toLowerCase()}` : null,
+        twitterUrl: hasTwitter ? `https://x.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
+        tags,
+      };
+
+      const scoring = calculateLeadScore(leadProfile, {
+        campaignNiche: campaign?.niche,
+        campaignPlatforms: campaign?.platforms || [],
+        leaderPlatform: post.platform,
+        leaderFollowerCount: 0,
+      });
+
+      const lead = await storage.createLead({
+        campaignId: post.campaignId,
+        ...leadProfile,
+        confidenceScore: scoring.confidenceScore,
+        grade: scoring.grade,
+        scoreBreakdown: scoring.scoreBreakdown,
+        status: "new",
+      });
+      newLeads.push(lead);
+
+      const eventTypeMap: Record<string, string> = {
+        commented: "comment",
+        shared: "share",
+        liked: "like",
+        reposted: "share",
+      };
+      const event = await storage.createEngagementEvent({
+        leadId: lead.id,
+        campaignId: post.campaignId,
+        platform: post.platform,
+        eventType: eventTypeMap[engType] || "comment",
+        metadata: {
+          postId: post.id,
+          postUrl: post.postUrl,
+          engagementType: engType,
+          content: engType === "commented" ? commentText : undefined,
+          automated: false,
+          source: "post_scan",
+        },
+      });
+      newEvents.push({ lead: lead.fullName, engagement: engType, event });
+    }
+
+    await storage.updateSocialPost(post.id, {
+      lastScannedAt: new Date(),
+      leadsFound: (post.leadsFound || 0) + numLeads,
+    } as any);
+
+    res.json({ leadsFound: numLeads, leads: newLeads, events: newEvents });
   });
 
   return httpServer;

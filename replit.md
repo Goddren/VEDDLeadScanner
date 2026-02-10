@@ -1,7 +1,7 @@
 # LeadPulse - Social Network Lead Generation Platform
 
 ## Overview
-LeadPulse is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, and engagement event tracking.
+LeadPulse is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, engagement event tracking, and social post monitoring for lead generation via comments, shares, and reactions.
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Vite, TailwindCSS, Shadcn UI components, Wouter routing, TanStack React Query
@@ -29,9 +29,10 @@ client/src/
     analytics.tsx - Performance metrics & charts
     scoring.tsx - Scoring algorithm explanation
     automation.tsx - Automation rules management
+    social-posts.tsx - Social post monitoring for lead gen via engagement
 server/
   index.ts - Express server setup
-  routes.ts - API endpoints (includes AI + automation + engagement)
+  routes.ts - API endpoints (includes AI + automation + engagement + social posts)
   storage.ts - Database storage layer
   scoring.ts - 8-factor lead scoring algorithm
   db.ts - Drizzle DB connection
@@ -45,7 +46,8 @@ shared/
 - **Leads**: Profiles with contact info, social URLs, confidence scores, grades (A+ to D)
 - **Outreach Messages**: DMs, comments, connection requests tracked per lead
 - **Niche Leaders**: Social media influencers whose followers are scanned
-- **Automation Rules**: Trigger-based rules (new_lead, grade_threshold, post_engagement) with actions (auto_dm, auto_comment, auto_like, auto_share, auto_follow)
+- **Social Posts**: Monitored social media posts with keyword tracking for lead discovery via comments/shares/likes
+- **Automation Rules**: Trigger-based rules (new_lead, grade_threshold, post_engagement, keyword_comment) with actions (auto_dm, auto_comment, auto_like, auto_share, auto_follow)
 - **Engagement Events**: Tracking likes, comments, shares, follows per lead with optional automation rule source
 
 ## API Routes
@@ -62,23 +64,32 @@ shared/
 - `POST /api/automation-rules/:id/fire` - Execute automation rule against matching leads
 - `GET/POST /api/engagement-events` - List/create engagement events
 - `GET /api/leads/:id/engagement-summary` - Get lead engagement metrics
+- `GET/POST /api/social-posts` - List/create monitored social posts
+- `GET/PATCH/DELETE /api/social-posts/:id` - Get/update/delete social post
+- `POST /api/social-posts/:id/scan` - Scan post engagement for leads
 
 ## Key Features
 1. Campaign management with niche targeting
 2. Lead discovery via scanning niche leaders' followers
-3. Multi-platform social profile aggregation
-4. Confidence-based lead scoring (grades A+ through D) with 8-factor algorithm
-5. Outreach tracking (DMs, comments, connection requests)
-6. Analytics dashboard with grade distribution & pipeline view
-7. AI-powered outreach message generation (personalized by lead profile & campaign context)
-8. Automation rules with trigger/action system and template variables
-9. Engagement event tracking (likes, comments, shares, follows)
-10. Dark/light mode support
+3. Lead discovery via social post engagement (comments, shares, likes, reposts)
+4. Multi-platform social profile aggregation
+5. Confidence-based lead scoring (grades A+ through D) with 8-factor algorithm
+6. Outreach tracking (DMs, comments, connection requests)
+7. Analytics dashboard with grade distribution & pipeline view
+8. AI-powered outreach message generation (personalized by lead profile & campaign context)
+9. Automation rules with trigger/action system and template variables
+10. Keyword-based comment automation triggers
+11. Engagement event tracking (likes, comments, shares, follows)
+12. Social post monitoring with keyword filtering
+13. Dark/light mode support
 
 ## Running
 The app runs with `npm run dev` on port 5000. Database schema is pushed via `npm run db:push`.
 
 ## Recent Changes (Feb 2026)
+- Added social post monitoring for lead generation via comments, shares, and reactions
+- Added keyword_comment automation trigger type for keyword-based comment detection
+- Added Social Posts page with post management, keyword filtering, and engagement scanning
 - Added AI outreach message generation using OpenAI gpt-4o-mini via Replit AI Integrations
 - Added automation rules system with CRUD + fire/execute functionality
 - Added engagement events tracking with per-lead summary
