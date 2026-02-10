@@ -1,18 +1,89 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
+export const campaigns = pgTable("campaigns", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  name: text("name").notNull(),
+  niche: text("niche").notNull(),
+  description: text("description"),
+  status: text("status").notNull().default("active"),
+  platforms: text("platforms").array().notNull().default(sql`ARRAY['facebook','linkedin','twitter']`),
+  targetLeadCount: integer("target_lead_count").default(100),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const leads = pgTable("leads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  campaignId: varchar("campaign_id").notNull(),
+  fullName: text("full_name").notNull(),
+  email: text("email"),
+  phone: text("phone"),
+  company: text("company"),
+  jobTitle: text("job_title"),
+  location: text("location"),
+  bio: text("bio"),
+  avatarUrl: text("avatar_url"),
+  facebookUrl: text("facebook_url"),
+  linkedinUrl: text("linkedin_url"),
+  twitterUrl: text("twitter_url"),
+  confidenceScore: integer("confidence_score").notNull().default(0),
+  grade: text("grade").notNull().default("C"),
+  status: text("status").notNull().default("new"),
+  tags: text("tags").array().default(sql`'{}'::text[]`),
+  notes: text("notes"),
+  lastContactedAt: timestamp("last_contacted_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const outreachMessages = pgTable("outreach_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  leadId: varchar("lead_id").notNull(),
+  campaignId: varchar("campaign_id").notNull(),
+  platform: text("platform").notNull(),
+  messageType: text("message_type").notNull(),
+  content: text("content").notNull(),
+  status: text("status").notNull().default("draft"),
+  sentAt: timestamp("sent_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const nicheLeaders = pgTable("niche_leaders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  campaignId: varchar("campaign_id").notNull(),
+  name: text("name").notNull(),
+  platform: text("platform").notNull(),
+  profileUrl: text("profile_url").notNull(),
+  followerCount: integer("follower_count").default(0),
+  scannedAt: timestamp("scanned_at"),
+  leadsFound: integer("leads_found").default(0),
+});
+
+export const insertCampaignSchema = createInsertSchema(campaigns).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLeadSchema = createInsertSchema(leads).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertOutreachSchema = createInsertSchema(outreachMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNicheLeaderSchema = createInsertSchema(nicheLeaders).omit({
+  id: true,
+});
+
+export type Campaign = typeof campaigns.$inferSelect;
+export type InsertCampaign = z.infer<typeof insertCampaignSchema>;
+export type Lead = typeof leads.$inferSelect;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type OutreachMessage = typeof outreachMessages.$inferSelect;
+export type InsertOutreach = z.infer<typeof insertOutreachSchema>;
+export type NicheLeader = typeof nicheLeaders.$inferSelect;
+export type InsertNicheLeader = z.infer<typeof insertNicheLeaderSchema>;
