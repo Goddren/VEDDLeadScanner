@@ -7,6 +7,7 @@ import {
   BarChart3,
   Zap,
   GraduationCap,
+  Settings2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -29,6 +30,7 @@ const mainNavItems = [
   { title: "Outreach", url: "/outreach", icon: MessageSquare },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Scoring", url: "/scoring", icon: GraduationCap },
+  { title: "Automation", url: "/automation", icon: Settings2 },
 ];
 
 export function AppSidebar() {

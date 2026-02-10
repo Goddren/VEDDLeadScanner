@@ -90,8 +90,46 @@ export const insertOutreachSchema = createInsertSchema(outreachMessages).omit({
   createdAt: true,
 });
 
+export const automationRules = pgTable("automation_rules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  campaignId: varchar("campaign_id").notNull(),
+  name: text("name").notNull(),
+  triggerType: text("trigger_type").notNull(),
+  triggerThreshold: text("trigger_threshold"),
+  actionType: text("action_type").notNull(),
+  platform: text("platform").notNull(),
+  messageTemplate: text("message_template"),
+  status: text("status").notNull().default("active"),
+  executionCount: integer("execution_count").default(0),
+  lastExecutedAt: timestamp("last_executed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const engagementEvents = pgTable("engagement_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  leadId: varchar("lead_id").notNull(),
+  campaignId: varchar("campaign_id").notNull(),
+  platform: text("platform").notNull(),
+  eventType: text("event_type").notNull(),
+  sourceRuleId: varchar("source_rule_id"),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertNicheLeaderSchema = createInsertSchema(nicheLeaders).omit({
   id: true,
+});
+
+export const insertAutomationRuleSchema = createInsertSchema(automationRules).omit({
+  id: true,
+  createdAt: true,
+  executionCount: true,
+  lastExecutedAt: true,
+});
+
+export const insertEngagementEventSchema = createInsertSchema(engagementEvents).omit({
+  id: true,
+  createdAt: true,
 });
 
 export type Campaign = typeof campaigns.$inferSelect;
@@ -102,3 +140,7 @@ export type OutreachMessage = typeof outreachMessages.$inferSelect;
 export type InsertOutreach = z.infer<typeof insertOutreachSchema>;
 export type NicheLeader = typeof nicheLeaders.$inferSelect;
 export type InsertNicheLeader = z.infer<typeof insertNicheLeaderSchema>;
+export type AutomationRule = typeof automationRules.$inferSelect;
+export type InsertAutomationRule = z.infer<typeof insertAutomationRuleSchema>;
+export type EngagementEvent = typeof engagementEvents.$inferSelect;
+export type InsertEngagementEvent = z.infer<typeof insertEngagementEventSchema>;

@@ -46,6 +46,12 @@ import {
   Clock,
   CheckCircle2,
   Star,
+  Sparkles,
+  Loader2,
+  ThumbsUp,
+  MessageCircle,
+  Share2,
+  UserPlus,
 } from "lucide-react";
 import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
 import type { Lead, Campaign, OutreachMessage, ScoreBreakdown } from "@shared/schema";
@@ -94,6 +100,7 @@ function GradeBadge({ grade, score }: { grade: string; score: number }) {
 export default function LeadDetail() {
   const params = useParams<{ id: string }>();
   const [outreachDialogOpen, setOutreachDialogOpen] = useState(false);
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const { toast } = useToast();
 
   const { data: lead, isLoading: leadLoading } = useQuery<Lead>({
@@ -107,6 +114,11 @@ export default function LeadDetail() {
 
   const { data: outreach, isLoading: outreachLoading } = useQuery<OutreachMessage[]>({
     queryKey: ["/api/outreach", `?leadId=${params.id}`],
+  });
+
+  const { data: engagementSummary } = useQuery<{ likes: number; comments: number; shares: number; follows: number }>({
+    queryKey: ["/api/leads", params.id, "engagement-summary"],
+    enabled: !!params.id,
   });
 
   const form = useForm<OutreachFormData>({
@@ -509,6 +521,38 @@ export default function LeadDetail() {
               </CardContent>
             </Card>
           )}
+
+          {engagementSummary && (engagementSummary.likes > 0 || engagementSummary.comments > 0 || engagementSummary.shares > 0 || engagementSummary.follows > 0) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Engagement Activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-3" data-testid="engagement-summary">
+                  <div className="flex items-center gap-2 text-sm">
+                    <ThumbsUp className="h-4 w-4 text-blue-500" />
+                    <span className="text-muted-foreground">Likes</span>
+                    <span className="font-medium ml-auto" data-testid="text-engagement-likes">{engagementSummary.likes}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <MessageCircle className="h-4 w-4 text-emerald-500" />
+                    <span className="text-muted-foreground">Comments</span>
+                    <span className="font-medium ml-auto" data-testid="text-engagement-comments">{engagementSummary.comments}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Share2 className="h-4 w-4 text-purple-500" />
+                    <span className="text-muted-foreground">Shares</span>
+                    <span className="font-medium ml-auto" data-testid="text-engagement-shares">{engagementSummary.shares}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <UserPlus className="h-4 w-4 text-amber-500" />
+                    <span className="text-muted-foreground">Follows</span>
+                    <span className="font-medium ml-auto" data-testid="text-engagement-follows">{engagementSummary.follows}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
 
@@ -575,10 +619,47 @@ export default function LeadDetail() {
                 name="content"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Message</FormLabel>
+                    <div className="flex items-center justify-between gap-2">
+                      <FormLabel>Message</FormLabel>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isGeneratingAI}
+                        onClick={async () => {
+                          setIsGeneratingAI(true);
+                          try {
+                            const platform = form.getValues("platform");
+                            const messageType = form.getValues("messageType");
+                            const res = await apiRequest("POST", "/api/ai/generate-outreach", {
+                              leadId: params.id,
+                              platform,
+                              messageType,
+                            });
+                            const data = await res.json();
+                            if (data.message) {
+                              form.setValue("content", data.message);
+                              toast({ title: "Message generated", description: "AI drafted a personalized message for you." });
+                            }
+                          } catch {
+                            toast({ title: "Generation failed", description: "Could not generate message. Try again.", variant: "destructive" });
+                          } finally {
+                            setIsGeneratingAI(false);
+                          }
+                        }}
+                        data-testid="button-ai-generate"
+                      >
+                        {isGeneratingAI ? (
+                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="mr-1 h-3.5 w-3.5" />
+                        )}
+                        {isGeneratingAI ? "Generating..." : "Generate with AI"}
+                      </Button>
+                    </div>
                     <FormControl>
                       <Textarea
-                        placeholder="Write your outreach message..."
+                        placeholder="Write your outreach message or generate one with AI..."
                         className="min-h-[100px]"
                         {...field}
                         data-testid="input-outreach-content"

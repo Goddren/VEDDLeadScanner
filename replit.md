@@ -1,12 +1,13 @@
 # LeadPulse - Social Network Lead Generation Platform
 
 ## Overview
-LeadPulse is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, and a confidence-based lead scoring system.
+LeadPulse is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, and engagement event tracking.
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Vite, TailwindCSS, Shadcn UI components, Wouter routing, TanStack React Query
 - **Backend**: Express.js, Node.js
 - **Database**: PostgreSQL with Drizzle ORM
+- **AI**: OpenAI (via Replit AI Integrations, gpt-4o-mini model)
 - **Styling**: Tailwind CSS with custom design tokens in index.css
 
 ## Project Structure
@@ -23,13 +24,16 @@ client/src/
     campaigns.tsx - Campaign list + create dialog
     campaign-detail.tsx - Single campaign with leaders & leads
     leads.tsx - Lead table with filtering
-    lead-detail.tsx - Full lead profile with outreach
+    lead-detail.tsx - Full lead profile with outreach + AI generation + engagement
     outreach.tsx - All outreach messages
     analytics.tsx - Performance metrics & charts
+    scoring.tsx - Scoring algorithm explanation
+    automation.tsx - Automation rules management
 server/
   index.ts - Express server setup
-  routes.ts - API endpoints
+  routes.ts - API endpoints (includes AI + automation + engagement)
   storage.ts - Database storage layer
+  scoring.ts - 8-factor lead scoring algorithm
   db.ts - Drizzle DB connection
   seed.ts - Initial seed data
 shared/
@@ -41,6 +45,8 @@ shared/
 - **Leads**: Profiles with contact info, social URLs, confidence scores, grades (A+ to D)
 - **Outreach Messages**: DMs, comments, connection requests tracked per lead
 - **Niche Leaders**: Social media influencers whose followers are scanned
+- **Automation Rules**: Trigger-based rules (new_lead, grade_threshold, post_engagement) with actions (auto_dm, auto_comment, auto_like, auto_share, auto_follow)
+- **Engagement Events**: Tracking likes, comments, shares, follows per lead with optional automation rule source
 
 ## API Routes
 - `GET/POST /api/campaigns` - List/create campaigns
@@ -50,15 +56,31 @@ shared/
 - `GET/POST /api/outreach` - List/create outreach messages (filter by leadId)
 - `GET/POST /api/niche-leaders` - List/create niche leaders (filter by campaignId)
 - `POST /api/niche-leaders/:id/scan` - Simulate scanning a leader's followers
+- `POST /api/ai/generate-outreach` - AI-powered outreach message generation
+- `GET/POST /api/automation-rules` - List/create automation rules
+- `GET/PATCH/DELETE /api/automation-rules/:id` - Get/update/delete rule
+- `POST /api/automation-rules/:id/fire` - Execute automation rule against matching leads
+- `GET/POST /api/engagement-events` - List/create engagement events
+- `GET /api/leads/:id/engagement-summary` - Get lead engagement metrics
 
 ## Key Features
 1. Campaign management with niche targeting
 2. Lead discovery via scanning niche leaders' followers
 3. Multi-platform social profile aggregation
-4. Confidence-based lead scoring (grades A+ through D)
+4. Confidence-based lead scoring (grades A+ through D) with 8-factor algorithm
 5. Outreach tracking (DMs, comments, connection requests)
 6. Analytics dashboard with grade distribution & pipeline view
-7. Dark/light mode support
+7. AI-powered outreach message generation (personalized by lead profile & campaign context)
+8. Automation rules with trigger/action system and template variables
+9. Engagement event tracking (likes, comments, shares, follows)
+10. Dark/light mode support
 
 ## Running
 The app runs with `npm run dev` on port 5000. Database schema is pushed via `npm run db:push`.
+
+## Recent Changes (Feb 2026)
+- Added AI outreach message generation using OpenAI gpt-4o-mini via Replit AI Integrations
+- Added automation rules system with CRUD + fire/execute functionality
+- Added engagement events tracking with per-lead summary
+- Updated lead detail page with "Generate with AI" button and engagement activity card
+- Created Automation page with rules table, create dialog, and test-fire capability

@@ -3,10 +3,13 @@ import {
   type Lead, type InsertLead,
   type OutreachMessage, type InsertOutreach,
   type NicheLeader, type InsertNicheLeader,
+  type AutomationRule, type InsertAutomationRule,
+  type EngagementEvent, type InsertEngagementEvent,
   campaigns, leads, outreachMessages, nicheLeaders,
+  automationRules, engagementEvents,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 
 export interface IStorage {
   getCampaigns(): Promise<Campaign[]>;
@@ -25,6 +28,16 @@ export interface IStorage {
   getNicheLeaders(campaignId?: string): Promise<NicheLeader[]>;
   createNicheLeader(leader: InsertNicheLeader): Promise<NicheLeader>;
   updateNicheLeader(id: string, data: Partial<InsertNicheLeader>): Promise<NicheLeader | undefined>;
+
+  getAutomationRules(campaignId?: string): Promise<AutomationRule[]>;
+  getAutomationRule(id: string): Promise<AutomationRule | undefined>;
+  createAutomationRule(rule: InsertAutomationRule): Promise<AutomationRule>;
+  updateAutomationRule(id: string, data: Partial<InsertAutomationRule>): Promise<AutomationRule | undefined>;
+  deleteAutomationRule(id: string): Promise<void>;
+
+  getEngagementEvents(leadId?: string): Promise<EngagementEvent[]>;
+  createEngagementEvent(event: InsertEngagementEvent): Promise<EngagementEvent>;
+  getEngagementSummary(leadId: string): Promise<{ likes: number; comments: number; shares: number; follows: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -96,6 +109,54 @@ export class DatabaseStorage implements IStorage {
   async updateNicheLeader(id: string, data: Partial<InsertNicheLeader>): Promise<NicheLeader | undefined> {
     const [updated] = await db.update(nicheLeaders).set(data).where(eq(nicheLeaders.id, id)).returning();
     return updated;
+  }
+
+  async getAutomationRules(campaignId?: string): Promise<AutomationRule[]> {
+    if (campaignId) {
+      return db.select().from(automationRules).where(eq(automationRules.campaignId, campaignId)).orderBy(desc(automationRules.createdAt));
+    }
+    return db.select().from(automationRules).orderBy(desc(automationRules.createdAt));
+  }
+
+  async getAutomationRule(id: string): Promise<AutomationRule | undefined> {
+    const [rule] = await db.select().from(automationRules).where(eq(automationRules.id, id));
+    return rule;
+  }
+
+  async createAutomationRule(rule: InsertAutomationRule): Promise<AutomationRule> {
+    const [created] = await db.insert(automationRules).values(rule).returning();
+    return created;
+  }
+
+  async updateAutomationRule(id: string, data: Partial<InsertAutomationRule>): Promise<AutomationRule | undefined> {
+    const [updated] = await db.update(automationRules).set(data).where(eq(automationRules.id, id)).returning();
+    return updated;
+  }
+
+  async deleteAutomationRule(id: string): Promise<void> {
+    await db.delete(automationRules).where(eq(automationRules.id, id));
+  }
+
+  async getEngagementEvents(leadId?: string): Promise<EngagementEvent[]> {
+    if (leadId) {
+      return db.select().from(engagementEvents).where(eq(engagementEvents.leadId, leadId)).orderBy(desc(engagementEvents.createdAt));
+    }
+    return db.select().from(engagementEvents).orderBy(desc(engagementEvents.createdAt));
+  }
+
+  async createEngagementEvent(event: InsertEngagementEvent): Promise<EngagementEvent> {
+    const [created] = await db.insert(engagementEvents).values(event).returning();
+    return created;
+  }
+
+  async getEngagementSummary(leadId: string): Promise<{ likes: number; comments: number; shares: number; follows: number }> {
+    const events = await db.select().from(engagementEvents).where(eq(engagementEvents.leadId, leadId));
+    return {
+      likes: events.filter(e => e.eventType === "like").length,
+      comments: events.filter(e => e.eventType === "comment").length,
+      shares: events.filter(e => e.eventType === "share").length,
+      follows: events.filter(e => e.eventType === "follow").length,
+    };
   }
 }
 

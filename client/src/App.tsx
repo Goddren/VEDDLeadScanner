@@ -16,6 +16,7 @@ import LeadDetail from "@/pages/lead-detail";
 import Outreach from "@/pages/outreach";
 import Analytics from "@/pages/analytics";
 import Scoring from "@/pages/scoring";
+import Automation from "@/pages/automation";
 
 function Router() {
   return (
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/outreach" component={Outreach} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/scoring" component={Scoring} />
+      <Route path="/automation" component={Automation} />
       <Route component={NotFound} />
     </Switch>
   );
