@@ -1,7 +1,7 @@
-# LeadPulse - Social Network Lead Generation Platform
+# VEDD Lead Scanner - Social Network Lead Generation Platform
 
 ## Overview
-LeadPulse is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, engagement event tracking, and social post monitoring for lead generation via comments, shares, and reactions.
+VEDD Lead Scanner is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, engagement event tracking, and social post monitoring for lead generation via comments, shares, and reactions.
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Vite, TailwindCSS, Shadcn UI components, Wouter routing, TanStack React Query

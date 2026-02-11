@@ -5,12 +5,12 @@ import {
   Users,
   MessageSquare,
   BarChart3,
-  Zap,
   GraduationCap,
   Settings2,
   FileText,
   CalendarDays,
 } from "lucide-react";
+import veddLogo from "@assets/IMG_3645_1770768111566.png";
 import {
   Sidebar,
   SidebarContent,
@@ -44,15 +44,13 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4">
         <Link href="/" className="flex items-center gap-2" data-testid="link-home">
-          <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary">
-            <Zap className="w-4 h-4 text-primary-foreground" />
-          </div>
+          <img src={veddLogo} alt="VEDD" className="h-8 w-auto" data-testid="img-logo" />
           <div className="flex flex-col">
             <span className="text-sm font-semibold text-sidebar-foreground leading-tight">
-              LeadPulse
+              VEDD
             </span>
             <span className="text-xs text-muted-foreground leading-tight">
-              Social Lead Gen
+              Lead Scanner
             </span>
           </div>
         </Link>
@@ -91,7 +89,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-3">
         <div className="flex items-center gap-2 px-2 py-1.5">
           <div className="flex items-center justify-center w-6 h-6 rounded-full bg-muted">
-            <span className="text-xs font-medium text-muted-foreground">LP</span>
+            <span className="text-xs font-medium text-muted-foreground">VD</span>
           </div>
           <span className="text-xs text-muted-foreground truncate">
             v1.0 Beta
