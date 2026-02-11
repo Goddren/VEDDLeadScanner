@@ -25,7 +25,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { CalendarDays, ChevronLeft, ChevronRight, Users, Activity, TrendingUp } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import { Link } from "wouter";
 import type { Campaign } from "@shared/schema";
 
@@ -34,6 +34,7 @@ interface DailyActivity {
   facebook: number;
   linkedin: number;
   twitter: number;
+  instagram: number;
 }
 
 interface LeadRecommendation {
@@ -42,17 +43,17 @@ interface LeadRecommendation {
   company: string | null;
   grade: string;
   avatarUrl: string | null;
-  platformStats: { facebook: number; linkedin: number; twitter: number };
+  platformStats: { facebook: number; linkedin: number; twitter: number; instagram: number };
   totalActivity: number;
   bestPlatform: string | null;
   recommendedPlatform: string;
-  hasProfile: { facebook: boolean; linkedin: boolean; twitter: boolean };
+  hasProfile: { facebook: boolean; linkedin: boolean; twitter: boolean; instagram: boolean };
 }
 
 interface CalendarData {
   dailyActivity: Record<string, DailyActivity>;
   leadRecommendations: LeadRecommendation[];
-  platformTotals: { facebook: number; linkedin: number; twitter: number };
+  platformTotals: { facebook: number; linkedin: number; twitter: number; instagram: number };
   totalEvents: number;
 }
 
@@ -81,6 +82,7 @@ const platformIcon = (platform: string, className?: string) => {
     case "facebook": return <SiFacebook className={className || "w-4 h-4"} />;
     case "linkedin": return <SiLinkedin className={className || "w-4 h-4"} />;
     case "twitter": return <SiX className={className || "w-4 h-4"} />;
+    case "instagram": return <SiInstagram className={className || "w-4 h-4"} />;
     default: return null;
   }
 };
@@ -90,6 +92,7 @@ const platformLabel = (platform: string) => {
     case "facebook": return "Facebook";
     case "linkedin": return "LinkedIn";
     case "twitter": return "X (Twitter)";
+    case "instagram": return "Instagram";
     default: return platform;
   }
 };
@@ -138,11 +141,15 @@ export default function CalendarPage() {
 
   const topPlatform = useMemo(() => {
     if (!calendarData?.platformTotals) return null;
-    const { facebook, linkedin, twitter } = calendarData.platformTotals;
-    if (facebook === 0 && linkedin === 0 && twitter === 0) return null;
-    if (facebook >= linkedin && facebook >= twitter) return "facebook";
-    if (linkedin >= facebook && linkedin >= twitter) return "linkedin";
-    return "twitter";
+    const { facebook, linkedin, twitter, instagram } = calendarData.platformTotals;
+    if (facebook === 0 && linkedin === 0 && twitter === 0 && instagram === 0) return null;
+    const entries = [
+      { name: "facebook", count: facebook },
+      { name: "linkedin", count: linkedin },
+      { name: "twitter", count: twitter },
+      { name: "instagram", count: instagram },
+    ];
+    return entries.sort((a, b) => b.count - a.count)[0].name;
   }, [calendarData]);
 
   if (isLoading) {
@@ -294,6 +301,7 @@ export default function CalendarPage() {
                             {activity!.facebook > 0 && <p>Facebook: {activity!.facebook}</p>}
                             {activity!.linkedin > 0 && <p>LinkedIn: {activity!.linkedin}</p>}
                             {activity!.twitter > 0 && <p>X: {activity!.twitter}</p>}
+                            {activity!.instagram > 0 && <p>Instagram: {activity!.instagram}</p>}
                           </>
                         )}
                       </div>
@@ -326,7 +334,7 @@ export default function CalendarPage() {
             <CardTitle className="text-base">Platform Breakdown</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {(["facebook", "linkedin", "twitter"] as const).map(platform => {
+            {(["facebook", "linkedin", "twitter", "instagram"] as const).map(platform => {
               const count = calendarData?.platformTotals[platform] || 0;
               const total = calendarData?.totalEvents || 1;
               const pct = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -345,6 +353,7 @@ export default function CalendarPage() {
                       className={`h-full rounded-full transition-all ${
                         platform === "facebook" ? "bg-blue-500" :
                         platform === "linkedin" ? "bg-sky-600" :
+                        platform === "instagram" ? "bg-pink-500" :
                         "bg-neutral-700 dark:bg-neutral-300"
                       }`}
                       style={{ width: `${pct}%` }}
@@ -395,6 +404,9 @@ export default function CalendarPage() {
                     <TableHead className="text-center">
                       <div className="flex items-center justify-center gap-1"><SiX className="w-3.5 h-3.5" /> X</div>
                     </TableHead>
+                    <TableHead className="text-center">
+                      <div className="flex items-center justify-center gap-1"><SiInstagram className="w-3.5 h-3.5" /> IG</div>
+                    </TableHead>
                     <TableHead>Most Active</TableHead>
                     <TableHead>Recommended</TableHead>
                   </TableRow>
@@ -433,6 +445,11 @@ export default function CalendarPage() {
                       <TableCell className="text-center">
                         <span className={`text-sm font-medium ${rec.bestPlatform === "twitter" ? "text-foreground font-bold" : "text-muted-foreground"}`}>
                           {rec.platformStats.twitter}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <span className={`text-sm font-medium ${rec.bestPlatform === "instagram" ? "text-pink-600 dark:text-pink-400 font-bold" : "text-muted-foreground"}`}>
+                          {rec.platformStats.instagram}
                         </span>
                       </TableCell>
                       <TableCell>

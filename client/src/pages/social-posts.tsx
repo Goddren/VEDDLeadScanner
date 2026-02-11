@@ -54,7 +54,7 @@ import {
   Scan,
   Tag,
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { SocialPost, Campaign } from "@shared/schema";
 
 const postFormSchema = z.object({
@@ -72,6 +72,7 @@ const platformIcons: Record<string, React.ReactNode> = {
   facebook: <SiFacebook className="h-3.5 w-3.5" />,
   linkedin: <SiLinkedin className="h-3.5 w-3.5" />,
   twitter: <SiX className="h-3.5 w-3.5" />,
+  instagram: <SiInstagram className="h-3.5 w-3.5" />,
 };
 
 export default function SocialPosts() {
@@ -460,6 +461,7 @@ export default function SocialPosts() {
                           <SelectItem value="facebook">Facebook</SelectItem>
                           <SelectItem value="linkedin">LinkedIn</SelectItem>
                           <SelectItem value="twitter">X (Twitter)</SelectItem>
+                          <SelectItem value="instagram">Instagram</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

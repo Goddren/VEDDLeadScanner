@@ -55,6 +55,7 @@ import {
   UserPlus,
   Target,
 } from "lucide-react";
+import { SiInstagram } from "react-icons/si";
 import type { AutomationRule, Campaign } from "@shared/schema";
 
 const ruleFormSchema = z.object({
@@ -550,6 +551,7 @@ export default function Automation() {
                           <SelectItem value="facebook">Facebook</SelectItem>
                           <SelectItem value="linkedin">LinkedIn</SelectItem>
                           <SelectItem value="twitter">X (Twitter)</SelectItem>
+                          <SelectItem value="instagram">Instagram</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

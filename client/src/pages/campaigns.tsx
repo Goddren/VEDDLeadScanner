@@ -44,7 +44,7 @@ import {
   Calendar,
   MoreHorizontal,
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { Campaign, Lead } from "@shared/schema";
 
 const campaignFormSchema = z.object({
@@ -70,6 +70,7 @@ function CampaignCard({ campaign, leadCount }: { campaign: Campaign; leadCount: 
     facebook: <SiFacebook className="h-3.5 w-3.5" />,
     linkedin: <SiLinkedin className="h-3.5 w-3.5" />,
     twitter: <SiX className="h-3.5 w-3.5" />,
+    instagram: <SiInstagram className="h-3.5 w-3.5" />,
   };
 
   return (
@@ -140,7 +141,7 @@ export default function Campaigns() {
       name: "",
       niche: "",
       description: "",
-      platforms: ["facebook", "linkedin", "twitter"],
+      platforms: ["facebook", "linkedin", "twitter", "instagram"],
       targetLeadCount: 100,
       status: "active",
     },
@@ -177,6 +178,7 @@ export default function Campaigns() {
     { id: "facebook", label: "Facebook", icon: <SiFacebook className="h-3.5 w-3.5" /> },
     { id: "linkedin", label: "LinkedIn", icon: <SiLinkedin className="h-3.5 w-3.5" /> },
     { id: "twitter", label: "X (Twitter)", icon: <SiX className="h-3.5 w-3.5" /> },
+    { id: "instagram", label: "Instagram", icon: <SiInstagram className="h-3.5 w-3.5" /> },
   ];
 
   return (

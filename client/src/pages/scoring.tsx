@@ -71,11 +71,12 @@ const scoringFactors = [
     icon: Globe,
     color: "text-blue-600 dark:text-blue-400",
     bgColor: "bg-blue-500/10",
-    description: "Checks how many social platforms the lead is active on. LinkedIn carries the most weight for B2B leads, followed by X (Twitter) and Facebook.",
+    description: "Checks how many social platforms the lead is active on. LinkedIn carries the most weight for B2B leads, followed by X (Twitter), Facebook, and Instagram.",
     details: [
-      { label: "LinkedIn profile found", value: "6 pts" },
-      { label: "X (Twitter) profile found", value: "5 pts" },
-      { label: "Facebook profile found", value: "4 pts" },
+      { label: "LinkedIn profile found", value: "5 pts" },
+      { label: "X (Twitter) profile found", value: "4 pts" },
+      { label: "Facebook profile found", value: "3 pts" },
+      { label: "Instagram profile found", value: "3 pts" },
     ],
   },
   {

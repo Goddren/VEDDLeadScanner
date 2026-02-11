@@ -160,6 +160,7 @@ export async function registerRoutes(
       const hasFacebook = found.platform === "facebook" || Math.random() > 0.6;
       const hasLinkedin = found.platform === "linkedin" || Math.random() > 0.3;
       const hasTwitter = found.platform === "twitter" || Math.random() > 0.5;
+      const hasInstagram = found.platform === "instagram" || Math.random() > 0.5;
 
       const nicheTags: string[] = [found.platform, "scanned"];
       if (nicheKey !== "default") nicheTags.push(nicheKey.replace(" ", "-"));
@@ -176,6 +177,7 @@ export async function registerRoutes(
         facebookUrl: hasFacebook ? `https://facebook.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
         linkedinUrl: hasLinkedin ? `https://linkedin.com/in/${firstName.toLowerCase()}-${lastName.toLowerCase()}` : null,
         twitterUrl: hasTwitter ? `https://x.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
+        instagramUrl: hasInstagram ? `https://instagram.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
         tags: nicheTags,
       };
 
@@ -513,6 +515,7 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
       const hasLinkedin = post.platform === "linkedin" || Math.random() > 0.3;
       const hasTwitter = post.platform === "twitter" || Math.random() > 0.5;
       const hasFacebook = post.platform === "facebook" || Math.random() > 0.6;
+      const hasInstagram = post.platform === "instagram" || Math.random() > 0.5;
 
       const commentTexts = [
         `Great insights on ${campaign?.niche || "this topic"}! Would love to connect.`,
@@ -540,6 +543,7 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
         facebookUrl: hasFacebook ? `https://facebook.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
         linkedinUrl: hasLinkedin ? `https://linkedin.com/in/${firstName.toLowerCase()}-${lastName.toLowerCase()}` : null,
         twitterUrl: hasTwitter ? `https://x.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
+        instagramUrl: hasInstagram ? `https://instagram.com/${firstName.toLowerCase()}${lastName.toLowerCase()}` : null,
         tags,
       };
 
@@ -608,34 +612,34 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
       ? allOutreach.filter(o => o.campaignId === campaignId)
       : allOutreach;
 
-    const dailyActivity: Record<string, { total: number; facebook: number; linkedin: number; twitter: number }> = {};
+    const dailyActivity: Record<string, { total: number; facebook: number; linkedin: number; twitter: number; instagram: number }> = {};
 
     for (const ev of filteredEvents) {
       const dateKey = new Date(ev.createdAt).toISOString().split("T")[0];
-      if (!dailyActivity[dateKey]) dailyActivity[dateKey] = { total: 0, facebook: 0, linkedin: 0, twitter: 0 };
+      if (!dailyActivity[dateKey]) dailyActivity[dateKey] = { total: 0, facebook: 0, linkedin: 0, twitter: 0, instagram: 0 };
       dailyActivity[dateKey].total++;
-      const plat = ev.platform as "facebook" | "linkedin" | "twitter";
+      const plat = ev.platform as "facebook" | "linkedin" | "twitter" | "instagram";
       if (plat in dailyActivity[dateKey]) dailyActivity[dateKey][plat]++;
     }
     for (const msg of filteredOutreach) {
       const dateKey = new Date(msg.createdAt).toISOString().split("T")[0];
-      if (!dailyActivity[dateKey]) dailyActivity[dateKey] = { total: 0, facebook: 0, linkedin: 0, twitter: 0 };
+      if (!dailyActivity[dateKey]) dailyActivity[dateKey] = { total: 0, facebook: 0, linkedin: 0, twitter: 0, instagram: 0 };
       dailyActivity[dateKey].total++;
-      const plat = msg.platform as "facebook" | "linkedin" | "twitter";
+      const plat = msg.platform as "facebook" | "linkedin" | "twitter" | "instagram";
       if (plat in dailyActivity[dateKey]) dailyActivity[dateKey][plat]++;
     }
 
-    const leadPlatformStats: Record<string, { facebook: number; linkedin: number; twitter: number }> = {};
+    const leadPlatformStats: Record<string, { facebook: number; linkedin: number; twitter: number; instagram: number }> = {};
     for (const ev of filteredEvents) {
       if (!leadMap.has(ev.leadId)) continue;
-      if (!leadPlatformStats[ev.leadId]) leadPlatformStats[ev.leadId] = { facebook: 0, linkedin: 0, twitter: 0 };
-      const plat = ev.platform as "facebook" | "linkedin" | "twitter";
+      if (!leadPlatformStats[ev.leadId]) leadPlatformStats[ev.leadId] = { facebook: 0, linkedin: 0, twitter: 0, instagram: 0 };
+      const plat = ev.platform as "facebook" | "linkedin" | "twitter" | "instagram";
       if (plat in leadPlatformStats[ev.leadId]) leadPlatformStats[ev.leadId][plat]++;
     }
     for (const msg of filteredOutreach) {
       if (!leadMap.has(msg.leadId)) continue;
-      if (!leadPlatformStats[msg.leadId]) leadPlatformStats[msg.leadId] = { facebook: 0, linkedin: 0, twitter: 0 };
-      const plat = msg.platform as "facebook" | "linkedin" | "twitter";
+      if (!leadPlatformStats[msg.leadId]) leadPlatformStats[msg.leadId] = { facebook: 0, linkedin: 0, twitter: 0, instagram: 0 };
+      const plat = msg.platform as "facebook" | "linkedin" | "twitter" | "instagram";
       if (plat in leadPlatformStats[msg.leadId]) leadPlatformStats[msg.leadId][plat]++;
     }
 
@@ -646,19 +650,21 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
         { name: "facebook" as const, count: stats.facebook },
         { name: "linkedin" as const, count: stats.linkedin },
         { name: "twitter" as const, count: stats.twitter },
+        { name: "instagram" as const, count: stats.instagram },
       ].sort((a, b) => b.count - a.count);
-      const totalActivity = stats.facebook + stats.linkedin + stats.twitter;
+      const totalActivity = stats.facebook + stats.linkedin + stats.twitter + stats.instagram;
       const bestPlatform = platforms[0].count > 0 ? platforms[0].name : null;
 
       const hasSocial = (p: string) => {
         if (p === "facebook") return !!lead.facebookUrl;
         if (p === "linkedin") return !!lead.linkedinUrl;
         if (p === "twitter") return !!lead.twitterUrl;
+        if (p === "instagram") return !!lead.instagramUrl;
         return false;
       };
 
       const recommendedPlatform = bestPlatform || (
-        lead.linkedinUrl ? "linkedin" : lead.twitterUrl ? "twitter" : lead.facebookUrl ? "facebook" : "linkedin"
+        lead.linkedinUrl ? "linkedin" : lead.twitterUrl ? "twitter" : lead.instagramUrl ? "instagram" : lead.facebookUrl ? "facebook" : "linkedin"
       );
 
       return {
@@ -675,6 +681,7 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
           facebook: !!lead.facebookUrl,
           linkedin: !!lead.linkedinUrl,
           twitter: !!lead.twitterUrl,
+          instagram: !!lead.instagramUrl,
         },
       };
     }).filter(Boolean);
@@ -683,6 +690,7 @@ Keep it 1-3 sentences, professional, personalized. Return ONLY the message text.
       facebook: filteredEvents.filter(e => e.platform === "facebook").length + filteredOutreach.filter(o => o.platform === "facebook").length,
       linkedin: filteredEvents.filter(e => e.platform === "linkedin").length + filteredOutreach.filter(o => o.platform === "linkedin").length,
       twitter: filteredEvents.filter(e => e.platform === "twitter").length + filteredOutreach.filter(o => o.platform === "twitter").length,
+      instagram: filteredEvents.filter(e => e.platform === "instagram").length + filteredOutreach.filter(o => o.platform === "instagram").length,
     };
 
     res.json({

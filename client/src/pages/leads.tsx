@@ -22,7 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Search, Users, Filter, ArrowUpDown, Mail, Phone } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { Lead, Campaign } from "@shared/schema";
 
 function GradeIndicator({ grade }: { grade: string }) {
@@ -252,6 +252,9 @@ export default function Leads() {
                         )}
                         {lead.twitterUrl && (
                           <SiX className="h-3.5 w-3.5 text-muted-foreground" />
+                        )}
+                        {lead.instagramUrl && (
+                          <SiInstagram className="h-3.5 w-3.5 text-muted-foreground" />
                         )}
                       </div>
                     </TableCell>

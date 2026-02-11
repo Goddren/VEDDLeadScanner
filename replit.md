@@ -1,7 +1,7 @@
 # VEDD Lead Scanner - Social Network Lead Generation Platform
 
 ## Overview
-VEDD Lead Scanner is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, and X (Twitter). It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, engagement event tracking, and social post monitoring for lead generation via comments, shares, and reactions.
+VEDD Lead Scanner is a social network lead generation platform that helps users build leads for clients in any niche by scanning the followers of leaders on Facebook, LinkedIn, X (Twitter), and Instagram. It features outreach tracking via DMs and comments, a confidence-based lead scoring system, AI-powered message generation, automation rules for auto-engagement, engagement event tracking, and social post monitoring for lead generation via comments, shares, and reactions.
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Vite, TailwindCSS, Shadcn UI components, Wouter routing, TanStack React Query
@@ -44,7 +44,7 @@ shared/
 
 ## Data Models
 - **Campaigns**: Niche-based lead gen campaigns with platform selection
-- **Leads**: Profiles with contact info, social URLs, confidence scores, grades (A+ to D)
+- **Leads**: Profiles with contact info, social URLs (Facebook, LinkedIn, X, Instagram), confidence scores, grades (A+ to D)
 - **Outreach Messages**: DMs, comments, connection requests tracked per lead
 - **Niche Leaders**: Social media influencers whose followers are scanned
 - **Social Posts**: Monitored social media posts with keyword tracking for lead discovery via comments/shares/likes
@@ -75,7 +75,7 @@ shared/
 2. Lead discovery via scanning niche leaders' followers
 3. Lead discovery via social post engagement (comments, shares, likes, reposts)
 4. Multi-platform social profile aggregation
-5. Confidence-based lead scoring (grades A+ through D) with 8-factor algorithm
+5. Confidence-based lead scoring (grades A+ through D) with 8-factor algorithm (social presence: LinkedIn 5, Twitter 4, Facebook 3, Instagram 3)
 6. Outreach tracking (DMs, comments, connection requests)
 7. Analytics dashboard with grade distribution & pipeline view
 8. AI-powered outreach message generation (personalized by lead profile & campaign context)
@@ -90,6 +90,10 @@ shared/
 The app runs with `npm run dev` on port 5000. Database schema is pushed via `npm run db:push`.
 
 ## Recent Changes (Feb 2026)
+- Added Instagram as 4th social platform throughout the entire app (schema, scoring, frontend, seed data)
+- Updated lead schema with instagramUrl field, scoring algorithm distributes 15 social presence points: LinkedIn 5, Twitter 4, Facebook 3, Instagram 3
+- All frontend pages updated with Instagram icon (SiInstagram from react-icons/si), platform selectors, and display
+- Calendar activity endpoint and page updated with Instagram platform stats
 - Added Activity Calendar page with monthly heatmap, platform breakdown, and per-lead platform recommendations
 - Added GET /api/calendar-activity endpoint aggregating engagement events + outreach by date and platform
 - Added social post monitoring for lead generation via comments, shares, and reactions

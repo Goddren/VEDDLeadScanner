@@ -12,7 +12,7 @@ export async function seedDatabase() {
     niche: "B2B SaaS & Software",
     description: "Targeting founders and decision-makers in the SaaS space who are actively building and scaling their products.",
     status: "active",
-    platforms: ["facebook", "linkedin", "twitter"],
+    platforms: ["facebook", "linkedin", "twitter", "instagram"],
     targetLeadCount: 200,
   });
 
@@ -21,7 +21,7 @@ export async function seedDatabase() {
     niche: "Real Estate & Property",
     description: "Finding high-net-worth individuals and professional investors in residential and commercial real estate.",
     status: "active",
-    platforms: ["facebook", "linkedin"],
+    platforms: ["facebook", "linkedin", "instagram"],
     targetLeadCount: 150,
   });
 
@@ -30,7 +30,7 @@ export async function seedDatabase() {
     niche: "Health & Fitness",
     description: "Connecting with gym owners, personal trainers, and fitness influencers for partnership opportunities.",
     status: "paused",
-    platforms: ["facebook", "twitter"],
+    platforms: ["facebook", "twitter", "instagram"],
     targetLeadCount: 100,
   });
 
@@ -77,11 +77,12 @@ export async function seedDatabase() {
       facebookUrl: "https://facebook.com/alexrivera",
       linkedinUrl: "https://linkedin.com/in/alexrivera",
       twitterUrl: "https://x.com/alexrivera",
+      instagramUrl: "https://instagram.com/alexrivera",
       status: "qualified",
       tags: ["saas", "founder", "yc-alum", "high-priority"],
       notes: "Very active on LinkedIn. Posts about SaaS metrics weekly. Responded positively to initial outreach.",
       _niche: "B2B SaaS & Software",
-      _platforms: ["facebook", "linkedin", "twitter"],
+      _platforms: ["facebook", "linkedin", "twitter", "instagram"],
     },
     {
       campaignId: campaign1.id,
@@ -94,10 +95,11 @@ export async function seedDatabase() {
       bio: "Growth marketing expert helping SaaS companies scale from $1M to $10M ARR. Speaker at SaaStr.",
       linkedinUrl: "https://linkedin.com/in/priyasharma",
       twitterUrl: "https://x.com/priyagrowth",
+      instagramUrl: "https://instagram.com/priyagrowth",
       status: "contacted",
       tags: ["marketing", "saas", "speaker"],
       _niche: "B2B SaaS & Software",
-      _platforms: ["facebook", "linkedin", "twitter"],
+      _platforms: ["facebook", "linkedin", "twitter", "instagram"],
     },
     {
       campaignId: campaign1.id,
@@ -139,11 +141,12 @@ export async function seedDatabase() {
       bio: "Luxury real estate investor with a portfolio spanning South Florida. 20+ years experience.",
       facebookUrl: "https://facebook.com/victoriareeves",
       linkedinUrl: "https://linkedin.com/in/victoriareeves",
+      instagramUrl: "https://instagram.com/victoriareeveslux",
       status: "contacted",
       tags: ["real-estate", "luxury", "investor"],
       notes: "Interested in commercial properties. Follow up next week.",
       _niche: "Real Estate & Property",
-      _platforms: ["facebook", "linkedin"],
+      _platforms: ["facebook", "linkedin", "instagram"],
     },
     {
       campaignId: campaign2.id,
@@ -184,10 +187,11 @@ export async function seedDatabase() {
       bio: "Helping people transform their lives through fitness. Owner of 3 gyms.",
       facebookUrl: "https://facebook.com/tylerbrooksfit",
       twitterUrl: "https://x.com/tylerfit",
+      instagramUrl: "https://instagram.com/tylerbrooksfit",
       status: "new",
       tags: ["fitness", "gym-owner"],
       _niche: "Health & Fitness",
-      _platforms: ["facebook", "twitter"],
+      _platforms: ["facebook", "twitter", "instagram"],
     },
   ];
 

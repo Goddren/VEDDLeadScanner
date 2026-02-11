@@ -41,7 +41,7 @@ import {
   Globe,
   Target,
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { Campaign, Lead, NicheLeader } from "@shared/schema";
 
 const leaderFormSchema = z.object({
@@ -136,6 +136,7 @@ export default function CampaignDetail() {
     facebook: <SiFacebook className="h-4 w-4" />,
     linkedin: <SiLinkedin className="h-4 w-4" />,
     twitter: <SiX className="h-4 w-4" />,
+    instagram: <SiInstagram className="h-4 w-4" />,
   };
 
   if (campaignLoading) {
@@ -399,6 +400,7 @@ export default function CampaignDetail() {
                         <SelectItem value="facebook">Facebook</SelectItem>
                         <SelectItem value="linkedin">LinkedIn</SelectItem>
                         <SelectItem value="twitter">X (Twitter)</SelectItem>
+                        <SelectItem value="instagram">Instagram</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

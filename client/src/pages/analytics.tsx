@@ -10,7 +10,7 @@ import {
   MessageSquare,
   Zap,
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { Campaign, Lead, OutreachMessage } from "@shared/schema";
 
 function MetricCard({
@@ -77,14 +77,15 @@ export default function Analytics() {
 
   const maxGradeCount = Math.max(...gradeDistribution.map((g) => g.count), 1);
 
-  const platformStats = ["facebook", "linkedin", "twitter"].map((platform) => ({
+  const platformStats = ["facebook", "linkedin", "twitter", "instagram"].map((platform) => ({
     platform,
     leads:
       leads?.filter(
         (l) =>
           (platform === "facebook" && l.facebookUrl) ||
           (platform === "linkedin" && l.linkedinUrl) ||
-          (platform === "twitter" && l.twitterUrl)
+          (platform === "twitter" && l.twitterUrl) ||
+          (platform === "instagram" && l.instagramUrl)
       ).length || 0,
     outreach: outreach?.filter((o) => o.platform === platform).length || 0,
   }));
@@ -134,6 +135,7 @@ export default function Analytics() {
     facebook: <SiFacebook className="h-4 w-4" />,
     linkedin: <SiLinkedin className="h-4 w-4" />,
     twitter: <SiX className="h-4 w-4" />,
+    instagram: <SiInstagram className="h-4 w-4" />,
   };
 
   const conversionRate =
@@ -279,7 +281,7 @@ export default function Analytics() {
                       {platformIcons[platform]}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium capitalize">{platform === "twitter" ? "X (Twitter)" : platform}</p>
+                      <p className="text-sm font-medium capitalize">{platform === "twitter" ? "X (Twitter)" : platform === "instagram" ? "Instagram" : platform}</p>
                       <div className="flex items-center gap-3 mt-0.5">
                         <span className="text-xs text-muted-foreground">
                           {leadCount} leads

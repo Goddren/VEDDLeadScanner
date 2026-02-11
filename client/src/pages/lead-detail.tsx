@@ -53,7 +53,7 @@ import {
   Share2,
   UserPlus,
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { Lead, Campaign, OutreachMessage, ScoreBreakdown } from "@shared/schema";
 
 const outreachFormSchema = z.object({
@@ -283,7 +283,7 @@ export default function LeadDetail() {
                     { label: "Email", present: !!lead.email },
                     { label: "Phone", present: !!lead.phone },
                     { label: "Company", present: !!lead.company },
-                    { label: "Social", present: !!(lead.facebookUrl || lead.linkedinUrl || lead.twitterUrl) },
+                    { label: "Social", present: !!(lead.facebookUrl || lead.linkedinUrl || lead.twitterUrl || lead.instagramUrl) },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -473,6 +473,25 @@ export default function LeadDetail() {
                   <span className="text-xs text-muted-foreground">Not found</span>
                 </div>
               )}
+              {lead.instagramUrl ? (
+                <a
+                  href={lead.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 p-2 rounded-md hover-elevate"
+                  data-testid="link-instagram-profile"
+                >
+                  <SiInstagram className="h-4 w-4 text-pink-600" />
+                  <span className="text-sm flex-1">Instagram</span>
+                  <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                </a>
+              ) : (
+                <div className="flex items-center gap-3 p-2 opacity-40">
+                  <SiInstagram className="h-4 w-4" />
+                  <span className="text-sm flex-1">Instagram</span>
+                  <span className="text-xs text-muted-foreground">Not found</span>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -585,6 +604,7 @@ export default function LeadDetail() {
                         <SelectItem value="facebook">Facebook</SelectItem>
                         <SelectItem value="linkedin">LinkedIn</SelectItem>
                         <SelectItem value="twitter">X (Twitter)</SelectItem>
+                        <SelectItem value="instagram">Instagram</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

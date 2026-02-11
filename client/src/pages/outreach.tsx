@@ -28,7 +28,7 @@ import {
   Send,
   FileText,
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiInstagram } from "react-icons/si";
 import type { OutreachMessage, Lead } from "@shared/schema";
 
 export default function Outreach() {
@@ -51,6 +51,7 @@ export default function Outreach() {
     facebook: <SiFacebook className="h-3.5 w-3.5" />,
     linkedin: <SiLinkedin className="h-3.5 w-3.5" />,
     twitter: <SiX className="h-3.5 w-3.5" />,
+    instagram: <SiInstagram className="h-3.5 w-3.5" />,
   };
 
   const statusIcons: Record<string, React.ReactNode> = {
@@ -147,6 +148,7 @@ export default function Outreach() {
             <SelectItem value="facebook">Facebook</SelectItem>
             <SelectItem value="linkedin">LinkedIn</SelectItem>
             <SelectItem value="twitter">X (Twitter)</SelectItem>
+            <SelectItem value="instagram">Instagram</SelectItem>
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>

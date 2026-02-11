@@ -23,7 +23,7 @@ export const campaigns = pgTable("campaigns", {
   niche: text("niche").notNull(),
   description: text("description"),
   status: text("status").notNull().default("active"),
-  platforms: text("platforms").array().notNull().default(sql`ARRAY['facebook','linkedin','twitter']`),
+  platforms: text("platforms").array().notNull().default(sql`ARRAY['facebook','linkedin','twitter','instagram']`),
   targetLeadCount: integer("target_lead_count").default(100),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -42,6 +42,7 @@ export const leads = pgTable("leads", {
   facebookUrl: text("facebook_url"),
   linkedinUrl: text("linkedin_url"),
   twitterUrl: text("twitter_url"),
+  instagramUrl: text("instagram_url"),
   confidenceScore: integer("confidence_score").notNull().default(0),
   grade: text("grade").notNull().default("C"),
   status: text("status").notNull().default("new"),

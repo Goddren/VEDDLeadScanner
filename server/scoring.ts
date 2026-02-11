@@ -11,6 +11,7 @@ interface LeadProfile {
   facebookUrl?: string | null;
   linkedinUrl?: string | null;
   twitterUrl?: string | null;
+  instagramUrl?: string | null;
   tags?: string[] | null;
 }
 
@@ -73,9 +74,10 @@ function scoreProfileCompleteness(lead: LeadProfile): ScoreFactor {
 function scoreSocialPresence(lead: LeadProfile): ScoreFactor {
   let score = 0;
   const platforms: string[] = [];
-  if (lead.linkedinUrl) { score += 6; platforms.push("LinkedIn"); }
-  if (lead.twitterUrl) { score += 5; platforms.push("X"); }
-  if (lead.facebookUrl) { score += 4; platforms.push("Facebook"); }
+  if (lead.linkedinUrl) { score += 5; platforms.push("LinkedIn"); }
+  if (lead.twitterUrl) { score += 4; platforms.push("X"); }
+  if (lead.facebookUrl) { score += 3; platforms.push("Facebook"); }
+  if (lead.instagramUrl) { score += 3; platforms.push("Instagram"); }
 
   const desc = platforms.length > 0
     ? `Found on ${platforms.join(", ")} (${platforms.length} platform${platforms.length > 1 ? "s" : ""})`
@@ -165,14 +167,16 @@ function scorePlatformAlignment(lead: LeadProfile, context: ScoringContext): Sco
     facebook: !!lead.facebookUrl,
     linkedin: !!lead.linkedinUrl,
     twitter: !!lead.twitterUrl,
+    instagram: !!lead.instagramUrl,
   };
 
   let matches = 0;
   const matched: string[] = [];
+  const platformLabels: Record<string, string> = { twitter: "X", facebook: "Facebook", linkedin: "LinkedIn", instagram: "Instagram" };
   for (const p of targetPlatforms) {
     if (leadPlatforms[p]) {
       matches++;
-      matched.push(p === "twitter" ? "X" : p.charAt(0).toUpperCase() + p.slice(1));
+      matched.push(platformLabels[p] || p.charAt(0).toUpperCase() + p.slice(1));
     }
   }
 
@@ -234,6 +238,7 @@ function scoreNetworkProximity(lead: LeadProfile, context: ScoringContext): Scor
       facebook: lead.facebookUrl,
       linkedin: lead.linkedinUrl,
       twitter: lead.twitterUrl,
+      instagram: lead.instagramUrl,
     };
     if (platformMap[context.leaderPlatform]) {
       score += 4;
